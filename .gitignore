@@ -1,0 +1,11 @@
+# Dati personali: CV, dati e foto non vanno mai nel repository
+*.pdf
+*.json
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.webp
+
+# File di sistema
+.DS_Store
