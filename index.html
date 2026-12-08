@@ -714,15 +714,11 @@
     <div class="tb-cluster" role="group" aria-label="Documento">
       <div class="menu-wrap">
         <button class="tb-btn tb-file" id="fileMenuBtn" type="button" data-menu="fileMenu" aria-haspopup="menu" aria-expanded="false" title="Apri un CV o iniziane uno nuovo">
-          <span data-icon="file"></span>File <span class="caret">▾</span><span class="dot-warn" id="fileDot" hidden title="Ci sono modifiche non ancora salvate (PDF modificabile o JSON)"></span>
+          <span data-icon="file"></span>File <span class="caret">▾</span><span class="dot-warn" id="fileDot" hidden title="Ci sono modifiche non ancora esportate nel JSON"></span>
         </button>
         <div class="menu-pop" id="fileMenu" role="menu" hidden>
-          <button class="menu-item" type="button" role="menuitem" data-cmd="openPdf"><span class="mi-ic" data-icon="open"></span><span class="mi-txt">Apri CV (PDF modificabile)…<span class="mi-sub">Il PDF «(modificabile)» esportato da qui. Puoi anche trascinarlo sulla pagina</span></span><kbd data-kbd="O"></kbd></button>
+          <button class="menu-item" type="button" role="menuitem" data-cmd="openPdf"><span class="mi-ic" data-icon="open"></span><span class="mi-txt">Apri CV…<span class="mi-sub">Il file JSON del tuo CV (o un PDF modificabile esportato in passato). Puoi anche trascinarlo sulla pagina</span></span><kbd data-kbd="O"></kbd></button>
           <button class="menu-item" type="button" role="menuitem" data-cmd="newCv"><span class="mi-ic" data-icon="plusSquare"></span><span class="mi-txt">Nuovo CV<span class="mi-sub">Riparti da un CV vuoto (si può annullare)</span></span></button>
-          <div class="menu-sep"></div>
-          <div class="menu-label">Dati JSON</div>
-          <button class="menu-item" type="button" role="menuitem" data-cmd="openJsonFile"><span class="mi-ic" data-icon="paste"></span><span class="mi-txt">Carica JSON…<span class="mi-sub">Un file .json salvato con l'editor CV (anche con le versioni precedenti)</span></span></button>
-          <button class="menu-item" type="button" role="menuitem" data-cmd="saveJson"><span class="mi-ic" data-icon="save"></span><span class="mi-txt">Esporta JSON<span class="mi-sub">Tutti i dati del CV in un file .json (cartella Download)</span></span></button>
           <div class="menu-foot" id="menuSaveInfo"></div>
         </div>
       </div>
@@ -775,7 +771,7 @@
     <!-- 5 · Uscita: i due PDF -->
     <div class="tb-out" role="group" aria-label="Esporta">
       <button class="tb-btn tb-outline" id="printBtn" type="button" data-cmd="printPdf" data-tip="Stampa PDF: solo il PDF, da inviare" data-kbd-tip="P"><span data-icon="printer"></span>Stampa PDF</button>
-      <button class="tb-btn tb-primary" id="editableBtn" type="button" data-cmd="exportEditable" data-tip="Due file: il PDF da inviare e una copia «(modificabile)» da riaprire qui" data-kbd-tip="S"><span data-icon="pdf"></span><span class="tb-label-long">Esporta </span>PDF modificabile</button>
+      <button class="tb-btn tb-primary" id="jsonBtn" type="button" data-cmd="saveJson" data-tip="Esporta JSON: tutti i dati del CV, da riaprire qui con «Apri CV»" data-kbd-tip="S"><span data-icon="save"></span>Esporta JSON</button>
     </div>
   </header>
 
@@ -835,7 +831,7 @@
   </div>
 </div>
 
-<div class="drop-overlay" id="dropOverlay" hidden><span>Rilascia il PDF modificabile (o un file JSON) per aprirlo</span></div>
+<div class="drop-overlay" id="dropOverlay" hidden><span>Rilascia il file JSON del CV per aprirlo</span></div>
 
 <div class="cropper-backdrop" id="attachBackdrop" hidden>
   <div class="paste-box attach-box" role="dialog" aria-modal="true" aria-labelledby="attachTitle">
@@ -851,7 +847,7 @@
 
 <div class="start-screen" id="startScreen" role="dialog" aria-modal="true" aria-label="Scegli da dove partire">
   <div class="start-choices">
-    <button class="start-btn" id="startLoad" type="button"><span class="start-ic" data-icon="upload"></span><span class="start-lbl">Carica CV</span><span class="start-sub">Il PDF modificabile esportato da questo editor, o un file JSON</span></button>
+    <button class="start-btn" id="startLoad" type="button"><span class="start-ic" data-icon="upload"></span><span class="start-lbl">Carica CV</span><span class="start-sub">Il file JSON del tuo CV (o un PDF modificabile esportato in passato)</span></button>
     <button class="start-btn" id="startNew" type="button"><span class="start-ic" data-icon="plusSquare"></span><span class="start-lbl">Nuovo CV</span><span class="start-sub">Parti da un CV vuoto</span></button>
   </div>
 </div>
@@ -1269,7 +1265,7 @@
   var lastSaveError = false, lastSavedAt = null;
   // L'editor 3 non conserva il CV nel browser: all'apertura parte sempre vuoto
   // (o dal file che carichi), così su un computer condiviso nessuno vede i dati di altri.
-  // Il CV si conserva solo esportando il PDF modificabile o il JSON.
+  // Il CV si conserva solo esportando il JSON.
   function saveState(){
     lastSaveError = false; lastSavedAt = new Date();
     scheduleSaveInfo();
@@ -1936,7 +1932,7 @@
     h += '<div class="ed-foot">'+
       (prevK ? '<button type="button" class="foot-nav prev" data-go="prev"><span class="fn-dir">‹ Precedente</span><span class="fn-name">'+esc(panelInfo(prevK).title)+'</span></button>' : '<span></span>')+
       (nextK ? '<button type="button" class="foot-nav next" data-go="next"><span class="fn-dir">Successiva ›</span><span class="fn-name">'+esc(panelInfo(nextK).title)+'</span></button>'
-             : '<button type="button" class="foot-nav next" data-cmd="exportEditable"><span class="fn-dir">Hai finito?</span><span class="fn-name">Esporta PDF modificabile</span></button>')+
+             : '<button type="button" class="foot-nav next" data-cmd="saveJson"><span class="fn-dir">Hai finito?</span><span class="fn-name">Esporta JSON</span></button>')+
       '</div>';
     formPanel.innerHTML = h;
     bindFormEvents();
@@ -2822,7 +2818,7 @@
   // ---- Comandi del menu File ----
   function runCommand(name){
     var fn = {
-      printPdf: printPdf, exportEditable: exportEditable, openPdf: openJson, newCv: resetCV,
+      printPdf: printPdf, exportEditable: exportEditable, openPdf: function(){ pickCvFile("application/json,.json,application/pdf,.pdf"); }, newCv: resetCV,
       openJsonFile: function(){ pickCvFile("application/json,.json"); }, saveJson: saveJson
     }[name];
     if(fn) fn();
@@ -2887,14 +2883,14 @@
   document.addEventListener("keydown", function(e){
     var mod = e.metaKey || e.ctrlKey, k = (e.key || "").toLowerCase();
     if(!startScreen.hidden){
-      if(mod && k === "o"){ e.preventDefault(); openJson(); }
+      if(mod && k === "o"){ e.preventDefault(); runCommand("openPdf"); }
       else if(mod && (k === "s" || k === "p")) e.preventDefault();
       return;
     }
     if(!cropperBackdrop.hidden || !attachBackdrop.hidden) return;
     if(mod && !e.shiftKey && !e.altKey){
-      if(k === "s"){ e.preventDefault(); exportEditable(); return; }
-      if(k === "o"){ e.preventDefault(); openJson(); return; }
+      if(k === "s"){ e.preventDefault(); saveJson(); return; }
+      if(k === "o"){ e.preventDefault(); runCommand("openPdf"); return; }
       if(k === "p"){ e.preventDefault(); printPdf(); return; }
       if(k === "k"){ e.preventDefault(); focusSearch(); return; }
     }
@@ -2953,7 +2949,7 @@
   });
 
   function resetCV(){
-    if(hasContent(state) && !confirm("Iniziare un nuovo CV vuoto? Quello attuale verrà sostituito (puoi annullare con " + MOD_LABEL + "Z). Se non l'hai ancora fatto, esportalo prima come PDF modificabile.")) return;
+    if(hasContent(state) && !confirm("Iniziare un nuovo CV vuoto? Quello attuale verrà sostituito (puoi annullare con " + MOD_LABEL + "Z). Se non l'hai ancora fatto, esporta prima il JSON.")) return;
     state = normalizeIds(deepClone(DEFAULT_STATE));
     nav.panel = "header";
     renderForm();
@@ -3038,7 +3034,7 @@
   }
   function pdfErrorText(err){
     if(err && err.message === "NETWORK") return "Per leggere o scrivere i dati nel PDF serve la connessione a internet (l'editor scarica un piccolo strumento per i PDF). Riprova quando sei online.";
-    if(err && err.message === "NOATTACH") return "Questo PDF non contiene i dati dell'editor, quindi non si può riaprire per modificarlo.\n\nForse è la copia da inviare: apri quella che finisce con «(modificabile)». Un PDF creato con «Stampa PDF» o con un editor precedente non ha i dati.";
+    if(err && err.message === "NOATTACH") return "Questo PDF non contiene i dati dell'editor, quindi non si può riaprire per modificarlo: i PDF creati con «Stampa PDF» servono solo da inviare.\n\nPer modificare il CV apri il suo file JSON (lo crei con «Esporta JSON»).";
     if(err && /encrypt/i.test(err.message || "")) return "Questo PDF è protetto da password: non posso leggerlo né modificarlo.";
     return "Non sono riuscito a leggere questo PDF" + (err && err.message ? " (" + err.message + ")" : "") + ".";
   }
@@ -3242,7 +3238,7 @@
       reader.readAsText(file);
       return;
     }
-    alert("Qui si apre il PDF modificabile esportato da questo editor (quello che finisce con «(modificabile)») oppure un file JSON. Per la foto usa il pulsante della foto.");
+    alert("Qui si apre il file JSON del CV (o un PDF modificabile esportato in passato). Per la foto usa il pulsante della foto.");
   }
 
   /* ---- Schermata iniziale: Carica CV / Nuovo CV ---- */
@@ -4097,7 +4093,7 @@
     if(lastSaveError){
       el.className = "save-info err";
       el.textContent = "⚠ Salvataggio nel browser non riuscito";
-      if(menuEl) menuEl.innerHTML = '<span class="bk-warn">Non riesco a salvare nel browser (spazio esaurito?): esporta il PDF modificabile.</span>';
+      if(menuEl) menuEl.innerHTML = '<span class="bk-warn">Non riesco a salvare nel browser (spazio esaurito?): usa «Esporta JSON».</span>';
       if(dot) dot.hidden = false;
       return;
     }
@@ -4107,17 +4103,17 @@
       : b === "stale" ? '<span class="bk-warn">modifiche da salvare</span>'
       : b === "ok" ? '<span class="bk-ok">salvato</span>' : "";
     el.className = "save-info";
-    el.title = "Per conservare il CV esporta il PDF modificabile: all'apertura l'editor non ricarica i dati salvati nel browser.";
+    el.title = "Per conservare il CV usa «Esporta JSON»: all'apertura l'editor parte sempre vuoto.";
     el.innerHTML = bShort;
     if(dot) dot.hidden = !(b === "never" || b === "stale");
     if(menuEl){
       menuEl.innerHTML = 
-        (b === "never" ? '<span class="bk-warn">Questo CV non è ancora salvato:</span> esporta il PDF modificabile (o il JSON) per poterlo riaprire.'
-        : b === "stale" ? '<span class="bk-warn">Hai modifiche non ancora salvate</span> nel PDF modificabile o nel JSON.'
-        : b === "ok" ? '<span class="bk-ok">Salvato: il PDF modificabile o il JSON è aggiornato.</span>' : "Per conservare il CV, esportalo come PDF modificabile.");
+        (b === "never" ? '<span class="bk-warn">Questo CV non è ancora salvato:</span> usa «Esporta JSON» per poterlo riaprire.'
+        : b === "stale" ? '<span class="bk-warn">Hai modifiche non ancora esportate</span> nel JSON.'
+        : b === "ok" ? '<span class="bk-ok">Il JSON esportato è aggiornato.</span>' : "Per conservare il CV usa «Esporta JSON».");
     }
   }
-  // Avviso prima di chiudere la pagina se ci sono modifiche non ancora salvate nel PDF modificabile
+  // Avviso prima di chiudere la pagina se ci sono modifiche non ancora esportate nel JSON
   window.addEventListener("beforeunload", function(e){
     var b = backupStatus();
     if(b === "never" || b === "stale"){ e.preventDefault(); e.returnValue = ""; return ""; }
