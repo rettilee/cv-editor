@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor CV</title>
+<style>
+  :root{ --bg:#eef1f5; --panel:#fff; --line:#dde3ea; --text:#152534; --muted:#5c6b7a; --accent:#2f6f92; }
+  @media (prefers-color-scheme: dark){ :root{ --bg:#10171f; --panel:#182029; --line:#28333d; --text:#e7edf2; --muted:#9aa7b3; --accent:#5fa3c4; } }
+  *{box-sizing:border-box;}
+  body{margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 20px;
+    background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,'Segoe UI',sans-serif;}
+  main{width:min(620px,100%);}
+  h1{margin:0 0 6px; font-size:26px;}
+  .lead{margin:0 0 24px; color:var(--muted); line-height:1.5;}
+  a.card{display:block; text-decoration:none; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:12px; transition:border-color .15s, transform .15s;}
+  a.card:hover{border-color:var(--accent); transform:translateY(-2px);}
+  a.card.main{border-width:2px; border-color:var(--accent);}
+  .t{font-weight:700; font-size:16px;}
+  .tag{font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.4px; margin-left:6px;}
+  .d{margin-top:4px; font-size:13.5px; color:var(--muted); line-height:1.45;}
+  .note{margin-top:22px; font-size:12.5px; color:var(--muted); line-height:1.5;}
+</style>
+</head>
+<body>
+<main>
+  <h1>Editor CV</h1>
+  <p class="lead">Crea e modifica il tuo curriculum direttamente nel browser. Niente account, niente server: quello che scrivi resta sul tuo computer.</p>
+
+  <a class="card main" href="cv_editor_3.html">
+    <div class="t">Editor CV 3 <span class="tag">consigliato</span></div>
+    <div class="d">Parte sempre da zero: carichi il tuo PDF modificabile o un JSON, oppure inizi un CV nuovo. Esporta il PDF da inviare e una copia modificabile da riaprire.</div>
+  </a>
+  <a class="card" href="cv_editor_2.html">
+    <div class="t">Editor CV 2</div>
+    <div class="d">Versione interattiva precedente. Ricorda l'ultimo CV in questo browser.</div>
+  </a>
+  <a class="card" href="cv_editor_1.html">
+    <div class="t">Editor CV 1</div>
+    <div class="d">Prima versione, con un unico modulo. Ricorda l'ultimo CV in questo browser.</div>
+  </a>
+
+  <p class="note">Su un computer condiviso usa l'Editor CV 3: non conserva nulla nel browser. Le versioni 1 e 2 salvano il CV nel browser di chi le usa, visibile solo da quel browser.</p>
+</main>
+</body>
+</html>

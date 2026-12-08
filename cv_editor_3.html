@@ -1267,9 +1267,11 @@
   }
 
   var lastSaveError = false, lastSavedAt = null;
+  // L'editor 3 non conserva il CV nel browser: all'apertura parte sempre vuoto
+  // (o dal file che carichi), così su un computer condiviso nessuno vede i dati di altri.
+  // Il CV si conserva solo esportando il PDF modificabile o il JSON.
   function saveState(){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); lastSaveError = false; lastSavedAt = new Date(); }
-    catch(e){ lastSaveError = true; }
+    lastSaveError = false; lastSavedAt = new Date();
     scheduleSaveInfo();
   }
   function deepClone(o){ return JSON.parse(JSON.stringify(o)); }

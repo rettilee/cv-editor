@@ -2,6 +2,8 @@
 
 Editor di curriculum in un singolo file HTML: si apre con un doppio clic nel browser, senza installare nulla. I dati restano sul computer: nessun server, nessun account.
 
+**Usalo online:** https://rettilee.github.io/cv-editor/
+
 ## Le tre versioni
 
 | File | Cosa è |
@@ -24,4 +26,5 @@ Editor di curriculum in un singolo file HTML: si apre con un doppio clic nel bro
 
 - Lettura e scrittura dei dati nel PDF usano [pdf-lib](https://pdf-lib.js.org/) (licenza MIT), caricata da internet solo quando serve. I caratteri vengono da Google Fonts.
 - Il PDF «(modificabile)» contiene tutti i dati del CV, foto originale compresa: tienilo per te e invia la copia senza dati.
+- L'editor 3 non conserva il CV nel browser: all'apertura parte sempre vuoto. Le versioni 1 e 2 ricordano l'ultimo CV nel browser di chi le usa (mai online).
 - I file personali (PDF, JSON, foto) sono esclusi dal repository tramite `.gitignore`.
