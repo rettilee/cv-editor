@@ -3579,6 +3579,8 @@
       el.addEventListener("keydown", onInlineKeydown);
       el.addEventListener("blur", onInlineBlur);
       el.addEventListener("paste", onInlinePaste);
+      el.addEventListener("copy", onInlineCopy);
+      el.addEventListener("cut", onInlineCopy);
       return;
     }
     var tn = firstTextNodeIn(el);
@@ -3628,13 +3630,15 @@
     }
   }
   function onInlinePaste(e){
-    // incolla sempre come testo semplice
+    // nei testi liberi il grassetto incollato resta; negli altri campi si incolla testo semplice
+    if(editing && editing.rich){ pasteRich(e, editing.kind === "multi"); return; }
     if(!e.clipboardData) return;
     e.preventDefault();
     var txt = e.clipboardData.getData("text/plain") || "";
     if(editing && editing.kind !== "multi") txt = txt.replace(/\r?\n/g, " ");
     document.execCommand("insertText", false, txt);
   }
+  function onInlineCopy(e){ if(editing && editing.rich) copyRich(e, editing.el); }
   function onInlineBlur(){
     if(!editing) return;
     var el = editing.el;
@@ -3642,6 +3646,8 @@
     el.removeEventListener("keydown", onInlineKeydown);
     el.removeEventListener("blur", onInlineBlur);
     el.removeEventListener("paste", onInlinePaste);
+    el.removeEventListener("copy", onInlineCopy);
+    el.removeEventListener("cut", onInlineCopy);
     el.removeAttribute("contenteditable");
     var editedPath = editing.path;
     editing = null;
@@ -3722,8 +3728,9 @@
   }
   function boldOf(el, inherited){
     var fw = el.style ? el.style.fontWeight : "";
-    if(/^(B|STRONG)$/.test(el.nodeName) || fw === "bold" || fw === "bolder" || (+fw >= 600)) return true;
+    // un peso dichiarato vince sul tag: Google Docs avvolge tutto in <b style="font-weight:normal">
     if(fw === "normal" || fw === "lighter" || (+fw > 0 && +fw < 600)) return false;
+    if(/^(B|STRONG)$/.test(el.nodeName) || fw === "bold" || fw === "bolder" || (+fw >= 600)) return true;
     return inherited;
   }
   // Dal campo al testo dei dati (plain = senza i segni del grassetto)
@@ -3763,6 +3770,66 @@
         return mm[2] ? mm[1] + "**" + mm[2].replace(/\*\*/g, "") + "**" + mm[3] : sg.t;
       }).join("");
     }).join("\n");
+  }
+  /* ---------- Incolla con grassetto ----------
+     Dagli appunti teniamo solo testo, a capo, punti elenco e grassetto: niente colori,
+     caratteri, link o stili estranei. Vale per testo copiato dall'editor stesso
+     (compilatore o anteprima) e da Word, Google Docs, pagine web. */
+  function clipboardHtmlToRaw(html){
+    var doc = new DOMParser().parseFromString(html, "text/html"); // documento inerte: niente script né immagini caricate
+    doc.querySelectorAll("script,style,head,meta,link,title,template,noscript,svg").forEach(function(n){ n.remove(); });
+    // voci di elenco -> righe «- »
+    doc.querySelectorAll("li").forEach(function(li){
+      if(!/^\s*(?:[-•]|\*(?!\*))\s/.test(li.textContent)) li.insertBefore(doc.createTextNode("- "), li.firstChild);
+    });
+    // Word segna i punti elenco con paragrafi «MsoListParagraph» e un simbolo in uno span nascosto
+    doc.querySelectorAll("[style*='mso-list:Ignore'],[style*='mso-list: Ignore']").forEach(function(n){ n.textContent = "- "; });
+    return serializeRich(doc.body);
+  }
+  function rawFromClipboard(cd){
+    var html = cd.getData("text/html"), raw = "";
+    if(html){ try{ raw = clipboardHtmlToRaw(html); }catch(e){ raw = ""; } }
+    if(!raw) raw = cd.getData("text/plain") || ""; // testo semplice: un **parola** resta grassetto
+    raw = raw.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+    return raw.replace(/^\n+|\n+$/g, "");
+  }
+  // HTML da inserire: grassetto in <b>, il resto esplicitamente normale
+  // (così il testo non diventa grassetto se incollato dentro una parola già in grassetto)
+  function rawToInsertHTML(raw){
+    return raw.split("\n").map(function(line){
+      var out = "", last = 0, m, re = new RegExp(BOLD_LINE_RE.source, "g");
+      function plain(s){ return s ? '<span style="font-weight:normal">' + esc(s).replace(/  /g, " &nbsp;") + "</span>" : ""; }
+      while((m = re.exec(line))){ out += plain(line.slice(last, m.index)) + "<b>" + esc(m[1]) + "</b>"; last = m.index + m[0].length; }
+      return out + plain(line.slice(last));
+    }).join("<br>");
+  }
+  function pasteRich(e, multiline){
+    if(!e.clipboardData) return;
+    e.preventDefault();
+    var raw = rawFromClipboard(e.clipboardData);
+    if(!multiline) raw = raw.replace(/\s*\n\s*/g, " ");
+    if(!raw) return;
+    try{ document.execCommand("styleWithCSS", false, false); }catch(err){}
+    if(!document.execCommand("insertHTML", false, rawToInsertHTML(raw))){
+      document.execCommand("insertText", false, raw.replace(new RegExp(BOLD_LINE_RE.source, "g"), "$1"));
+    }
+  }
+  // Copia/taglia da un campo con grassetto: negli appunti va l'HTML pulito (per incollarlo qui o in Word)
+  // e il testo semplice senza asterischi (per mail, moduli online, ecc.)
+  function copyRich(e, root){
+    var sel = window.getSelection();
+    if(!e.clipboardData || !sel.rangeCount || sel.isCollapsed) return;
+    var box = document.createElement("div");
+    box.appendChild(sel.getRangeAt(0).cloneContents());
+    // se la selezione parte dentro un grassetto, il pezzo copiato perde il <b> esterno: lo recupero
+    var anc = sel.getRangeAt(0).commonAncestorContainer, b = false;
+    for(var n = anc.nodeType === 1 ? anc : anc.parentNode; n && n !== root; n = n.parentNode) if(n.nodeType === 1 && boldOf(n, false)){ b = true; break; }
+    if(b){ var w = document.createElement("b"); while(box.firstChild) w.appendChild(box.firstChild); box.appendChild(w); }
+    var raw = serializeRich(box);
+    e.preventDefault();
+    e.clipboardData.setData("text/html", rawToInsertHTML(raw));
+    e.clipboardData.setData("text/plain", raw.replace(new RegExp(BOLD_LINE_RE.source, "g"), "$1"));
+    if(e.type === "cut") document.execCommand("delete");
   }
   // Posizione nel testo dei dati (con **) -> posizione visibile nella riga
   function rawColToVisible(lineRaw, col){
@@ -3819,11 +3886,9 @@
         syncing = true; ta.value = v; syncing = false;
         ta.dispatchEvent(new Event("input", { bubbles: true }));
       });
-      rich.addEventListener("paste", function(e){
-        if(!e.clipboardData) return;
-        e.preventDefault();
-        document.execCommand("insertText", false, e.clipboardData.getData("text/plain") || "");
-      });
+      rich.addEventListener("paste", function(e){ pasteRich(e, true); });
+      rich.addEventListener("copy", function(e){ copyRich(e, rich); });
+      rich.addEventListener("cut", function(e){ copyRich(e, rich); });
       rich.addEventListener("drop", function(e){ e.preventDefault(); });
     });
   }
