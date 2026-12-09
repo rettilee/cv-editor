@@ -9,3 +9,6 @@
 
 # File di sistema
 .DS_Store
+
+# Versioni precedenti, solo in locale
+archivio/
